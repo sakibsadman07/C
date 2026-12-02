@@ -365,7 +365,7 @@ html.lite .load .tabbar{animation:none!important}
 <nav class="tabbar" id="seg" aria-label="Main"><i class="ind"></i><button data-v="r" class="on"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="tab_r">Routine</span></button><button data-v="c"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span data-i18n="tab_c">Calendar</span></button><button data-v="e"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2.5"/><path d="M9 4h6v3H9zM9 14l2 2 4-4"/></svg><span data-i18n="tab_e">Exams</span></button><button data-v="a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4l2-2zM10 21a2 2 0 0 0 4 0"/></svg><span data-i18n="tab_a">Notices</span><em id="tabbadge" hidden></em></button></nav>
 <div class="offl" id="toast" hidden></div>
 <div class="offl" id="offl" hidden data-i18n="off_msg">📴 Offline — showing saved data</div>
-<div class="annpage" id="adm" aria-hidden="true" role="dialog"><div class="annhead"><button id="admback" aria-label="Close">×</button><h2 data-i18n="a_title">Admin</h2><span class="ver">v22</span></div><div class="annbody" id="admbody"></div></div>
+<div class="annpage" id="adm" aria-hidden="true" role="dialog"><div class="annhead"><button id="admback" aria-label="Close">×</button><h2 data-i18n="a_title">Admin</h2><span class="ver">v23</span></div><div class="annbody" id="admbody"></div></div>
 <div class="lb" id="lb"><img alt=""></div>
 <script>
 var T={ANA:"Md. Anamul Haque",SR:"Md. Shahinur Rahman",ANS:"Abdur Nur Sardar",SH:"Md. Saruar Hossain",MR:"Md. Musfikur Rahman",GA:"Golam Azam"};
@@ -677,7 +677,16 @@ function probeFps(){
   requestAnimationFrame(f)}
 
 /* ----- routine / exams data ----- */
-var ROUT_REMOTE=false,EX=[],exLoaded=false,$ex=document.getElementById("exlist"),admTab="n",RD=null,rdDay="Sunday";
+var EX_DEFAULT=[
+{id:"mt1",d:"2026-12-13",code:"25911",title:{en:"Mid Term Exam",bn:"পর্বমধ্য পরীক্ষা"},tm:"09:00",en:"10:00"},
+{id:"mt2",d:"2026-12-14",code:"25712",title:{en:"Mid Term Exam",bn:"পর্বমধ্য পরীক্ষা"},tm:"09:00",en:"10:00"},
+{id:"mt3",d:"2026-12-15",code:"25811",title:{en:"Mid Term Exam",bn:"পর্বমধ্য পরীক্ষা"},tm:"09:00",en:"10:00"},
+{id:"mt4",d:"2026-12-17",code:"25711",title:{en:"Mid Term Exam",bn:"পর্বমধ্য পরীক্ষা"},tm:"09:00",en:"10:00"},
+{id:"mt5",d:"2026-12-20",code:"25912",title:{en:"Mid Term Exam",bn:"পর্বমধ্য পরীক্ষা"},tm:"09:00",en:"10:00"},
+{id:"mt6",d:"2026-12-21",code:"26711",title:{en:"Mid Term Exam",bn:"পর্বমধ্য পরীক্ষা"},tm:"09:00",en:"10:00"},
+{id:"mt7",d:"2026-12-22",code:"26411",title:{en:"Mid Term Exam",bn:"পর্বমধ্য পরীক্ষা"},tm:"09:00",en:"10:00"}
+];
+var ROUT_REMOTE=false,EX=EX_DEFAULT.slice(),exLoaded=false,$ex=document.getElementById("exlist"),admTab="n",RD=null,rdDay="Sunday";
 function clsOf(n){var a=R[n];return a&&a.some(function(x){return x.code})?a:null}
 function applyRoutine(o){if(!o||!o.days||!o.subjects)return;S=o.subjects;T=o.teachers||{};R=o.days;ROUT_REMOTE=true;names.forEach(function(n){if(!R[n])R[n]=[]})}
 function applyRoutineAll(b){
@@ -689,12 +698,13 @@ function pD(d){var p=String(d).split("-");return new Date(+p[0],p[1]-1,+p[2])}
 function tmin(h){var p=String(h||"").split(":");return p.length>1&&p[0]!==""?(+p[0])*60+(+p[1]):null}
 function cntEx(n){return LANG==="bn"?nb(n)+"টি পরীক্ষা":n+(n>1?" exams":" exam")}
 function inDays(n){return LANG==="bn"?nb(n)+" দিন পরে":"in "+n+" days"}
+function exBase(o){return Array.isArray(o.items)?o.items:(o.rev?[]:EX_DEFAULT.slice())}
 function exName(x){return x.code?sname(x.code):(x.subj||"")}
 function exCard(x,i){
   var d=pD(x.d),diff=Math.round((d-today0())/864e5),a=tmin(x.tm),b=tmin(x.en),col=x.code&&S[x.code]?S[x.code][1]:"#ef4444",
   when=a!=null?fm(a)+(b!=null?" – "+fm(b):""):"",
   cd=diff<0?t("fin"):diff===0?t("today"):diff===1?t("tomorrow"):inDays(diff);
-  return '<div class="card'+(diff<0?' done':'')+'" style="--c:'+col+';--i:'+i+'"><div class="time"><div class="p">'+fmtDate(d,{weekday:"short"})+'</div><div class="t">'+nb(d.getDate())+'</div><div class="to">'+fmtDate(d,{month:"short"})+'</div></div><div class="body"><div class="name">'+esc(exName(x))+'</div>'+(x.title?'<div class="teacher">'+esc(x.title)+'</div>':'')+'<div class="meta">'+(when?'<span class="tag dur">🕒 '+when+'</span>':'')+(x.room?'<span class="tag">'+t("room")+" "+esc(rm(x.room))+'</span>':'')+'<span class="tag'+(diff<0?'':diff<=3?' warn':' st')+'">'+cd+'</span></div>'+(x.note?'<div class="teacher" style="margin-top:8px">'+esc(x.note)+'</div>':'')+'</div></div>'}
+  return '<div class="card'+(diff<0?' done':'')+'" style="--c:'+col+';--i:'+i+'"><div class="time"><div class="p">'+fmtDate(d,{weekday:"short"})+'</div><div class="t">'+nb(d.getDate())+'</div><div class="to">'+fmtDate(d,{month:"short"})+'</div></div><div class="body"><div class="name">'+esc(exName(x))+'</div>'+(tx(x.title)?'<div class="teacher">'+esc(tx(x.title))+'</div>':'')+'<div class="meta">'+(when?'<span class="tag dur">🕒 '+when+'</span>':'')+(x.room?'<span class="tag">'+t("room")+" "+esc(rm(x.room))+'</span>':'')+'<span class="tag'+(diff<0?'':diff<=3?' warn':' st')+'">'+cd+'</span></div>'+(tx(x.note)?'<div class="teacher" style="margin-top:8px">'+esc(tx(x.note))+'</div>':'')+'</div></div>'}
 function renderEx(){
   var td=today0(),ok=EX.filter(function(x){return x.d}),
   up=ok.filter(function(x){return pD(x.d)>=td}).sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:((a.tm||"")<(b.tm||"")?-1:1)}),
@@ -728,7 +738,7 @@ function examV(){
   $i("x_pub").onclick=pubExam;mineEx()}
 function mineEx(){var el=$i("x_list");if(!el)return;
   var l=EX.slice().sort(function(a,b){return a.d<b.d?1:-1});
-  el.innerHTML=l.length?l.map(function(x){return '<div class="mine"><div><b>'+esc(exName(x)||x.title||"")+'</b><small>'+esc(x.d)+(x.title&&exName(x)?" · "+esc(x.title):"")+'</small></div><button data-xdel="'+esc(x.id)+'" aria-label="'+t("a_del")+'">🗑</button></div>'}).join(""):'<p class="ahelp">'+t("exempty")+'</p>';
+  el.innerHTML=l.length?l.map(function(x){return '<div class="mine"><div><b>'+esc(exName(x)||tx(x.title)||"")+'</b><small>'+esc(x.d)+(tx(x.title)&&exName(x)?" · "+esc(tx(x.title)):"")+'</small></div><button data-xdel="'+esc(x.id)+'" aria-label="'+t("a_del")+'">🗑</button></div>'}).join(""):'<p class="ahelp">'+t("exempty")+'</p>';
   [].forEach.call(el.querySelectorAll("[data-xdel]"),function(b){b.onclick=function(){delExam(b.dataset.xdel)}})}
 function exDone(no){EX=no.items||[];renderEx();buildGrid(1);renderSel();mineEx()}
 function pubExam(){
@@ -736,10 +746,10 @@ function pubExam(){
   if(!d||!(code||subj||ti)){msg(m,t("a_xneed"));return}
   var x={id:"x"+Date.now(),d:d,title:ti,code:code,subj:subj,tm:$i("x_a").value,en:$i("x_e").value,room:$i("x_r").value.trim(),note:$i("x_n").value.trim()};
   var old=btn.textContent;busy(btn,true,t("a_pubing"));msg(m,"");
-  updDoc("exams.json",function(o){o.items=(o.items||[]).concat([x]);return o},"Add exam").then(function(no){exDone(no);["x_t","x_o","x_d","x_a","x_e","x_r","x_n"].forEach(function(id){$i(id).value=""});$i("x_s").value="";msg(m,t("a_pubok"),1)}).catch(function(e){msg(m,errMsg(e))}).then(function(){busy(btn,false,old)})}
+  updDoc("exams.json",function(o){o.items=exBase(o).concat([x]);return o},"Add exam").then(function(no){exDone(no);["x_t","x_o","x_d","x_a","x_e","x_r","x_n"].forEach(function(id){$i(id).value=""});$i("x_s").value="";msg(m,t("a_pubok"),1)}).catch(function(e){msg(m,errMsg(e))}).then(function(){busy(btn,false,old)})}
 function delExam(id){
   if(!confirm(t("a_xdelq")))return;
-  updDoc("exams.json",function(o){o.items=(o.items||[]).filter(function(x){return x.id!==id});return o},"Delete exam").then(exDone).catch(function(e){var m=$i("x_m");if(m)msg(m,errMsg(e))})}
+  updDoc("exams.json",function(o){o.items=exBase(o).filter(function(x){return x.id!==id});return o},"Delete exam").then(exDone).catch(function(e){var m=$i("x_m");if(m)msg(m,errMsg(e))})}
 function pOpts(sel){var h="";for(var i=1;i<=7;i++)h+='<option'+(i===sel?' selected':'')+'>'+i+'</option>';return h}
 function routineV(){
   if(!RD)RD={subjects:JSON.parse(JSON.stringify(S)),teachers:JSON.parse(JSON.stringify(T)),days:JSON.parse(JSON.stringify(R))};

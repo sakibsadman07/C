@@ -1,20 +1,11 @@
 {
-  "id": "./",
   "name": "Class Routine",
   "short_name": "Class Routine",
-  "description": "Class routine, calendar and announcements for Rajshahi Government Survey Institute (1st Semester 2026).",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "lang": "en",
-  "dir": "ltr",
-  "background_color": "#0002C7",
-  "theme_color": "#0002C7",
-  "categories": [
-    "education",
-    "productivity"
-  ],
+  "background_color": "#001066",
+  "theme_color": "#001066",
   "icons": [
     {
       "src": "class-routine-icon-192.png",
